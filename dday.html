@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>D-Day Pro</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --radius:14px;
+      --gap:14px;
+      --font-scale:1.06;
+      --family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --cat-family: "Noto Sans KR", sans-serif;
+      --colors: {
+        가족: #ef476f,
+        학원: #ffd166,
+        투자: #06d6a0,
+        여행: #118ab2,
+        기타: #8338ec
+      }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;padding:18px;background:var(--bg);font-family:var(--family);color:#0f1722;-webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; font-size:18px;line-height:1.2;
+    }
+    header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+    h1{font-size:clamp(22px,6vw,34px);margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:clamp(14px,3.6vw,18px)}
+
+    /* Form */
+    .form{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+    .form .field{display:flex;gap:8px;align-items:center}
+    .form input[type="text"], .form input[type="date"], .form select{
+      padding:14px 16px;border-radius:12px;border:1px solid #e6eef8;background:var(--card);font-size:18px;flex:1 1 220px;
+    }
+    .form button{background:#0b84ff;color:#fff;border:0;padding:14px 18px;border-radius:12px;font-weight:800;font-size:18px;cursor:pointer}
+    .form .small-btn{padding:12px 14px;font-size:16px}
+
+    /* Controls row */
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+    .controls .btn{background:#fff;border:1px solid #e6eef8;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+
+    /* List */
+    .list{display:flex;flex-direction:column;gap:12px}
+    .card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--card);box-shadow:0 6px 20px rgba(8,24,40,0.06)}
+    .card .left{display:flex;align-items:center;gap:12px}
+
+    .days{width:120px;height:120px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white;font-weight:900;box-shadow:0 8px 26px rgba(0,0,0,0.12);font-size:clamp(36px,12vw,88px);line-height:1;text-align:center;padding:6px}
+    .info{min-width:0}
+    .title{font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .meta{color:var(--muted);font-size:14px;margin-top:8px}
+    .small-label{font-size:14px;font-weight:800;margin-top:6px}
+
+    .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+    .icon-btn{background:#f8fafc;border:0;padding:10px;border-radius:10px;cursor:pointer;font-weight:800}
+    .star-btn{background:transparent;border:0;font-size:22px;cursor:pointer}
+
+    .past .days{background:#9aa0a6;color:#fff;filter:grayscale(0.35)}
+    .past .title,.past .meta{color:#7b8086}
+
+    /* category badge */
+    .cat-badge{display:inline-block;padding:6px 8px;border-radius:8px;color:#fff;font-weight:800;font-size:13px;margin-left:8px}
+
+    .empty{padding:30px;text-align:center;color:var(--muted)}
+
+    footer{margin-top:18px;color:var(--muted);font-size:14px}
+
+    /* Edit mode */
+    .edit-field{padding:10px;border-radius:8px;border:1px solid #e6eef8}
+
+    /* Print styles */
+    @media print{      body{padding:12mm;background:#fff}      header,.form,.controls,footer{display:none}      .card{page-break-inside:avoid}      @page{size:A4}    }
+
+    /* Mobile tweaks */    @media (max-width:520px){      body{padding:12px;font-size:16px}      .days{width:92px;height:92px;border-radius:12px;font-size:clamp(32px,16vw,60px)}      .form input[type="text"], .form input[type="date"], .form select{font-size:16px;padding:12px}      .form button{font-size:16px;padding:12px}      .actions{gap:6px}    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>D-Day Pro</h1>
+  </header>
+  <p class="lead">중요한 날짜를 크게, 보기 쉽게. 카테고리별 색상, 즐겨찾기 고정, 백업/복구, A4 인쇄 지원.</p>
+
+  <div class="form" role="form" aria-label="새 디데이 등록">
+    <input id="name" type="text" placeholder="이름 (예: 생일, 마감)" aria-label="이름" />
+    <input id="date" type="date" aria-label="날짜" />
+    <select id="category" aria-label="카테고리">
+      <option value="가족">가족</option>
+      <option value="학원">학원</option>
+      <option value="투자">투자</option>
+      <option value="여행">여행</option>
+      <option value="기타">기타</option>
+    </select>
+    <button id="addBtn">추가</button>
+  </div>
+
+  <div class="controls">
+    <button id="exportBtn" class="btn">백업 저장</button>
+    <button id="importBtn" class="btn">백업 불러오기</button>
+    <input id="importFile" type="file" accept="application/json" style="display:none" />
+    <button id="printBtn" class="btn">A4 인쇄</button>
+    <div style="margin-left:auto;color:var(--muted);font-weight:700">항목은 브라우저에 안전히 저장됩니다.</div>
+  </div>
+
+  <div id="list" class="list"></div>
+  <div id="empty" class="empty" style="display:none">등록된 일정이 없습니다. 위에서 이름과 날짜를 입력하고 추가하세요.</div>
+
+  <footer>
+    <div>사용법: 이름 입력 → 날짜 선택 → 카테고리 선택 → '추가' 버튼.</div>
+    <div style="margin-top:6px">백업 저장으로 파일을 만들고 다른 기기에서 불러올 수 있습니다. 기존 일정은 유지됩니다.</div>
+  </footer>
+
+  <script>    // D-Day Pro: 하나의 HTML 파일에 모든 기능 포함 (로컬 저장소 기반)
+    const COLORS = { 가족:'#ef476f', 학원:'#ffd166', 투자:'#06d6a0', 여행:'#118ab2', 기타:'#8338ec' };
+
+    const listEl = document.getElementById('list');
+    const emptyEl = document.getElementById('empty');
+    const nameInput = document.getElementById('name');
+    const dateInput = document.getElementById('date');
+    const catSelect = document.getElementById('category');
+    const addBtn = document.getElementById('addBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+    const printBtn = document.getElementById('printBtn');
+
+    function loadEntries(){      try{ const raw = localStorage.getItem('dday_entries'); if(!raw) return []; const arr = JSON.parse(raw); if(!Array.isArray(arr)) return []; // migrate old entries if needed        return arr.map(e=>({ id:e.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,6)), name:e.name||'(이름 없음)', date:e.date||'', category:e.category||'기타', pinned: !!e.pinned }));      }catch(e){ return []; }    }    function saveEntries(entries){ localStorage.setItem('dday_entries', JSON.stringify(entries)); }
+
+    function todayMidnight(){ const t=new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }    function daysDiff(dateStr){ if(!dateStr) return Infinity; const target = new Date(dateStr + 'T00:00:00'); const msPerDay = 24*60*60*1000; return Math.round((target - todayMidnight()) / msPerDay); }
+
+    function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+    // render with pinned first, then by closeness (absolute days). pinned items preserve closeness order but stay on top.    function render(){      const entries = loadEntries();      if(!entries.length){ listEl.innerHTML=''; emptyEl.style.display='block'; return; }      emptyEl.style.display='none';
+      entries.sort((a,b)=>{        // pinned first        if(a.pinned && !b.pinned) return -1;        if(!a.pinned && b.pinned) return 1;        const da = daysDiff(a.date); const db = daysDiff(b.date); const ada=Math.abs(da), adb=Math.abs(db);        if(ada!==adb) return ada-adb;        // same distance: prefer future/오늘        if(da>=0 && db<0) return -1;        if(da<0 && db>=0) return 1;        // fallback: earlier date first        return new Date(a.date) - new Date(b.date);      });
+
+      listEl.innerHTML='';      for(const e of entries){        const diff = daysDiff(e.date);        const card = document.createElement('div'); card.className='card' + (diff<0?' past':'');
+        // left: days circle + info        const left = document.createElement('div'); left.className='left';        const daysBox = document.createElement('div'); daysBox.className='days';        // color by category, but past overrides to gray        const color = COLORS[e.category]||COLORS['기타'];        if(diff<0) daysBox.style.background = '#9aa0a6'; else daysBox.style.background = color;
+        // big number and label        const bigNum = document.createElement('div'); bigNum.style.lineHeight='1';        if(diff>0){ bigNum.textContent = Math.abs(diff); } else if(diff===0){ bigNum.textContent='0'; } else { bigNum.textContent = Math.abs(diff); }        daysBox.appendChild(bigNum);
+
+        const info = document.createElement('div'); info.className='info';        const titleRow = document.createElement('div'); titleRow.style.display='flex'; titleRow.style.alignItems='center';        const title = document.createElement('div'); title.className='title'; title.textContent = e.name || '(이름 없음)';        const badge = document.createElement('div'); badge.className='cat-badge'; badge.textContent = e.category || '기타'; badge.style.background = color; titleRow.appendChild(title); titleRow.appendChild(badge);        const meta = document.createElement('div'); meta.className='meta';        const dstr = e.date ? new Date(e.date).toLocaleDateString() : '(날짜 없음)';        let labelText=''; if(diff>0) labelText = 'D-' + Math.abs(diff); else if(diff===0) labelText = 'D-Day'; else labelText = 'D+' + Math.abs(diff);        meta.textContent = dstr + ' · ' + labelText;
+        info.appendChild(titleRow); info.appendChild(meta);
+
+        left.appendChild(daysBox); left.appendChild(info);
+
+        // actions: star, edit, delete        const actions = document.createElement('div'); actions.className='actions';        const star = document.createElement('button'); star.className='star-btn'; star.title='중요 표시'; star.innerHTML = e.pinned ? '★' : '☆';        star.addEventListener('click', ()=>{ togglePin(e.id); });        const editBtn = document.createElement('button'); editBtn.className='icon-btn'; editBtn.textContent='수정'; editBtn.addEventListener('click', ()=>{ enterEditMode(card,e); });        const delBtn = document.createElement('button'); delBtn.className='icon-btn'; delBtn.textContent='삭제'; delBtn.addEventListener('click', ()=>{ if(!confirm(`"${e.name}" 항목을 삭제하시겠어요?`)) return; deleteEntry(e.id); });        actions.appendChild(star); actions.appendChild(editBtn); actions.appendChild(delBtn);
+
+        card.appendChild(left); card.appendChild(actions);        listEl.appendChild(card);      }    }
+
+    function addEntry(name,dateStr,category){ if(!name||!dateStr){ alert('이름과 날짜를 모두 입력하세요.'); return; } const entries = loadEntries(); entries.push({ id:genId(), name:name.trim(), date:dateStr, category:category||'기타', pinned:false }); saveEntries(entries); nameInput.value=''; dateInput.value=''; render(); }
+
+    function togglePin(id){ const entries = loadEntries(); const idx = entries.findIndex(x=>x.id===id); if(idx<0) return; entries[idx].pinned = !entries[idx].pinned; saveEntries(entries); render(); }    function deleteEntry(id){ const entries = loadEntries().filter(x=>x.id!==id); saveEntries(entries); render(); }
+
+    function enterEditMode(card,entry){      // replace card content with editable fields      card.innerHTML='';      card.classList.remove('past');      const left = document.createElement('div'); left.className='left';      const daysBox = document.createElement('div'); daysBox.className='days'; const diff = daysDiff(entry.date); const color = COLORS[entry.category]||COLORS['기타']; daysBox.style.background = diff<0?'#9aa0a6':color; daysBox.textContent = diff===Infinity?'':(diff===0?'0':Math.abs(diff));      const info = document.createElement('div'); info.className='info';      // editable fields      const nameField = document.createElement('input'); nameField.className='edit-field'; nameField.value = entry.name; nameField.style.fontSize='18px'; nameField.style.width='260px';      const dateField = document.createElement('input'); dateField.type='date'; dateField.className='edit-field'; dateField.value = entry.date;      const catField = document.createElement('select'); catField.className='edit-field'; ['가족','학원','투자','여행','기타'].forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; if(c===entry.category) o.selected=true; catField.appendChild(o); });      info.appendChild(nameField); info.appendChild(document.createElement('br'));      info.appendChild(dateField); info.appendChild(document.createElement('br'));      info.appendChild(catField);
+      left.appendChild(daysBox); left.appendChild(info);
+
+      const actions = document.createElement('div'); actions.className='actions';      const saveBtn = document.createElement('button'); saveBtn.className='icon-btn'; saveBtn.textContent='저장'; saveBtn.addEventListener('click', ()=>{        const newName = nameField.value.trim(); const newDate = dateField.value; const newCat = catField.value;        if(!newName || !newDate){ alert('이름과 날짜를 모두 입력하세요.'); return; }        const entries = loadEntries(); const idx = entries.findIndex(x=>x.id===entry.id); if(idx>=0){ entries[idx].name=newName; entries[idx].date=newDate; entries[idx].category=newCat; saveEntries(entries); render(); }      });      const cancelBtn = document.createElement('button'); cancelBtn.className='icon-btn'; cancelBtn.textContent='취소'; cancelBtn.addEventListener('click', ()=>{ render(); });      actions.appendChild(saveBtn); actions.appendChild(cancelBtn);
+
+      card.appendChild(left); card.appendChild(actions);    }
+
+    // Backup / Restore functions - keep existing entries and merge without deleting    function exportBackup(){ const entries = loadEntries(); const blob = new Blob([JSON.stringify(entries, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); const now = new Date(); const fname = 'dday-backup-' + now.toISOString().slice(0,10) + '.json'; a.href=url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+
+    function importBackupFile(file){ if(!file) return; const reader = new FileReader(); reader.onload = ()=>{ try{ const data = JSON.parse(reader.result); if(!Array.isArray(data)){ alert('잘못된 백업 파일입니다.'); return; }        const existing = loadEntries(); const existingIds = new Set(existing.map(e=>e.id));        // add entries; if id conflict, generate new id so we don't overwrite existing        for(const it of data){ const ent = { id: it.id && !existingIds.has(it.id) ? it.id : genId(), name: it.name||'(이름 없음)', date: it.date||'', category: it.category||'기타', pinned: !!it.pinned }; existing.push(ent); }        saveEntries(existing); alert('백업을 불러왔습니다. 기존 일정은 유지되며 새 항목은 추가됩니다.'); render(); }catch(e){ alert('백업 읽기 실패: ' + e.message); } };      reader.readAsText(file);    }
+
+    // Event wiring    addBtn.addEventListener('click', ()=> addEntry(nameInput.value, dateInput.value, catSelect.value));    nameInput.addEventListener('keydown', e=>{ if(e.key==='Enter') addEntry(nameInput.value, dateInput.value, catSelect.value); });    dateInput.addEventListener('keydown', e=>{ if(e.key==='Enter') addEntry(nameInput.value, dateInput.value, catSelect.value); });
+
+    exportBtn.addEventListener('click', exportBackup);    importBtn.addEventListener('click', ()=> importFile.click());    importFile.addEventListener('change', ()=>{ const f = importFile.files[0]; if(f){ if(!confirm('백업 파일을 불러오면 파일의 항목이 현재 항목에 추가됩니다. 계속할까요?')){ importFile.value=''; return; } importBackupFile(f); importFile.value=''; } });
+
+    printBtn.addEventListener('click', ()=>{ window.print(); });
+
+    // keep existing entries: seed only if empty    (function seedOnce(){ const entries = loadEntries(); if(entries.length===0){ const sample = [ {id:genId(), name:'예: 프로젝트 마감', date:(()=>{const d=new Date(); d.setDate(d.getDate()+7); return d.toISOString().slice(0,10)})(), category:'학원', pinned:false}, {id:genId(), name:'예: 친구 생일', date:(()=>{const d=new Date(); d.setDate(d.getDate()-3); return d.toISOString().slice(0,10)})(), category:'가족', pinned:false} ]; saveEntries(sample); } render(); })();
+
+    // periodic refresh to update counters    setInterval(render, 30*1000);
+
+  </script>
+</body>
+</html>
